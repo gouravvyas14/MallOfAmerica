@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { motion, useMotionValue, useSpring } from 'framer-motion';
 
 export default function CustomCursor() {
+  const isTouch = window.matchMedia('(pointer: coarse)').matches;
+
   const [visible, setVisible] = useState(false);
   const [hovering, setHovering] = useState(false);
 
@@ -12,6 +14,7 @@ export default function CustomCursor() {
   const ringY = useSpring(mY, { stiffness: 160, damping: 20, mass: 0.5 });
 
   useEffect(() => {
+    if (isTouch) return;
     const onMove = (e) => { mX.set(e.clientX); mY.set(e.clientY); };
     const onOver = (e) => {
       setVisible(true);
@@ -30,7 +33,9 @@ export default function CustomCursor() {
       document.removeEventListener('mouseleave', onLeave);
       document.removeEventListener('mouseenter', onEnter);
     };
-  }, [mX, mY]);
+  }, [mX, mY, isTouch]);
+
+  if (isTouch) return null;
 
   return (
     <>
